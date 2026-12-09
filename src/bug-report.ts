@@ -48,7 +48,7 @@ export const BUG_REPORT_MARKER = 'connectome-host /bug v1';
 export const BUG_REPORT_URL_CAP = 6_000;
 const TITLE_CHARS = 80;
 
-const PROVIDERS = new Set(['anthropic', 'openai-responses', 'openai-codex', 'openrouter', 'bedrock', 'openai-compatible', 'mock']);
+const PROVIDERS = new Set(['anthropic', 'openai-responses', 'openai-codex', 'openrouter', 'bedrock', 'openai-compatible', 'gemini', 'mock']);
 
 /**
  * A model id goes in only when every word of it is from this fixed
@@ -63,7 +63,7 @@ const MODEL_WORDS = new Set([
   'claude', 'opus', 'sonnet', 'haiku', 'fable', 'mythos', 'instant', 'latest', 'anthropic', 'us', 'eu', 'apac', 'global',
   'gpt', 'chatgpt', 'codex', 'mini', 'nano', 'pro', 'turbo', 'preview', 'chat', 'max', 'high', 'low', 'medium',
   'instruct', 'search', 'audio', 'realtime', 'thinking',
-  'gemini', 'gemma', 'flash', 'lite', 'exp', 'llama', 'mistral', 'mixtral', 'large', 'small', 'codestral',
+  'gemini', 'gemma', 'neon', 'argon', 'carbon', 'hydrogen', 'flash', 'lite', 'exp', 'llama', 'mistral', 'mixtral', 'large', 'small', 'codestral',
   'deepseek', 'coder', 'reasoner', 'qwen', 'qwq', 'grok', 'beta', 'vision', 'command', 'r', 'plus', 'free',
 ]);
 const OPENROUTER_VENDORS = new Set([
@@ -81,6 +81,7 @@ const MODEL_FAMILY: Record<string, (first: string) => boolean> = {
   bedrock: (first) => first === 'anthropic' || ['us', 'eu', 'apac', 'global'].includes(first),
   'openai-responses': (first) => ['gpt', 'chatgpt', 'codex'].includes(first) || /^o\d{1,2}$/.test(first),
   'openai-codex': (first) => ['gpt', 'codex'].includes(first) || /^o\d{1,2}$/.test(first),
+  gemini: (first) => first === 'gemini' || first === 'gemma',
 };
 
 const BUILT_IN_MODULES = [

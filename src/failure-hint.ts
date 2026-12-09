@@ -37,6 +37,8 @@ function routeOf(recipe: Recipe, env: Env, credentials: BuiltCredential | null |
       return { endpoint: { setting: "the recipe's agent.baseUrl", value: recipe.agent.baseUrl }, credential: 'OPENAI_COMPATIBLE_API_KEY' };
     case 'openrouter':
       return { endpoint: { setting: 'OPENROUTER_BASE_URL', value: env.OPENROUTER_BASE_URL }, credential: 'OPENROUTER_API_KEY' };
+    case 'gemini':
+      return { endpoint: { setting: 'GEMINI_BASE_URL', value: env.GEMINI_BASE_URL }, credential: 'GOOGLE_API_KEY (or GEMINI_API_KEY)' };
     case 'mock':
       return undefined;
   }

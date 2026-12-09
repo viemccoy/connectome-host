@@ -753,7 +753,7 @@ const toolPresentation = z.strictObject({
       ? ({ at }) => `Recipe ${at('defaults')} require unique component sources.`
       : undefined));
 
-const PROVIDERS = ['anthropic', 'openai-responses', 'openai-codex', 'openrouter', 'bedrock', 'openai-compatible', 'mock'] as const;
+const PROVIDERS = ['anthropic', 'openai-responses', 'openai-codex', 'openrouter', 'bedrock', 'openai-compatible', 'gemini', 'mock'] as const;
 
 function httpUrl(text: string): boolean {
   try {

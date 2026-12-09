@@ -31,6 +31,7 @@ import { hostMembraneRetry } from './membrane-retry.js';
 import { frameworkErrorPolicy } from './framework-error-policy.js';
 import {
   BedrockAdapter,
+  GeminiAdapter,
   Membrane,
   MockAdapter,
   OpenAIResponsesAPIAdapter,
@@ -152,6 +153,7 @@ const config = {
   anthropicAutoRefresh: ['1', 'true'].includes((process.env.ANTHROPIC_OAUTH_AUTO_REFRESH ?? '').trim().toLowerCase()),
   openaiApiKey: process.env.OPENAI_API_KEY,
   openrouterApiKey: process.env.OPENROUTER_API_KEY,
+  googleApiKey: process.env.GOOGLE_API_KEY || process.env.GEMINI_API_KEY,
   // The key for recipe provider "openai-compatible"; OPENAI_API_KEY is never
   // used in its place, since the recipe names the endpoint.
   openaiCompatibleApiKey: process.env.OPENAI_COMPATIBLE_API_KEY,
@@ -993,6 +995,10 @@ async function main() {
     console.error('Missing OPENROUTER_API_KEY for recipe provider "openrouter".');
     process.exit(1);
   }
+  if (provider === 'gemini' && !config.googleApiKey) {
+    console.error('Missing GOOGLE_API_KEY (or GEMINI_API_KEY) for recipe provider "gemini".');
+    process.exit(1);
+  }
   if (provider === 'openai-responses' && !config.openaiApiKey) {
     console.error('Missing OPENAI_API_KEY for recipe provider "openai-responses".');
     process.exit(1);
@@ -1090,6 +1096,12 @@ async function main() {
         xTitle: recipe.agent.name ?? recipe.name,
       })
     : undefined;
+  const geminiAdapter = provider === 'gemini'
+    ? new GeminiAdapter({
+        apiKey: config.googleApiKey!,
+        baseURL: process.env.GEMINI_BASE_URL || undefined,
+      })
+    : undefined;
   // The Bedrock adapter reads the AWS_* variables (AWS_REGION defaults to
   // us-west-2). BEDROCK_BASE_URL routes its bedrock-runtime calls through an
   // inference gateway.
@@ -1164,6 +1176,7 @@ async function main() {
     : bedrockAdapter
       ?? (mockAdapter ? new LoggingProviderAdapter(mockAdapter, llmLogPath) : undefined)
       ?? (openrouterAdapter ? new LoggingProviderAdapter(openrouterAdapter, llmLogPath) : undefined)
+      ?? (geminiAdapter ? new LoggingProviderAdapter(geminiAdapter, llmLogPath) : undefined)
       ?? (openaiCompatibleAdapter ? new LoggingProviderAdapter(openaiCompatibleAdapter, llmLogPath) : undefined)
       ?? (codexAdapter ? new LoggingProviderAdapter(codexAdapter, llmLogPath) : undefined)
       ?? new LoggingAnthropicAdapter(
