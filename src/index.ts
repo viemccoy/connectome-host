@@ -31,13 +31,13 @@ import { hostMembraneRetry } from './membrane-retry.js';
 import { frameworkErrorPolicy } from './framework-error-policy.js';
 import {
   BedrockAdapter,
-  GeminiAdapter,
   Membrane,
   MockAdapter,
   OpenAIResponsesAPIAdapter,
   OpenAICompatibleAdapter,
   OpenRouterAdapter,
 } from '@animalabs/membrane';
+import { HostGeminiAdapter } from './gemini-adapter.js';
 import { LoggingAnthropicAdapter, createOffPathRefusalCallback } from './logging-adapter.js';
 import { recipeFormatter } from './recipe-formatter.js';
 import { gateOptionsFor } from './gate-options.js';
@@ -1097,7 +1097,7 @@ async function main() {
       })
     : undefined;
   const geminiAdapter = provider === 'gemini'
-    ? new GeminiAdapter({
+    ? new HostGeminiAdapter({
         apiKey: config.googleApiKey!,
         baseURL: process.env.GEMINI_BASE_URL || undefined,
       })
