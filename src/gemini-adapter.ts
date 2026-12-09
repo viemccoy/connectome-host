@@ -43,9 +43,10 @@ export class HostGeminiAdapter extends GeminiAdapter {
   }
 
   private prepareRequest(request: ProviderRequest): ProviderRequest {
+    const rawMessages = request.messages as Array<{ role?: string; content?: unknown }>;
     const idToName = new Map<string, string>();
-    for (const msg of request.messages) {
-      if (!Array.isArray(msg.content)) continue;
+    for (const msg of rawMessages) {
+      if (!msg || !Array.isArray(msg.content)) continue;
       for (const block of msg.content as Array<Record<string, unknown>>) {
         if (block?.type === 'tool_use' && typeof block.id === 'string' && typeof block.name === 'string') {
           idToName.set(block.id, block.name);
@@ -54,8 +55,8 @@ export class HostGeminiAdapter extends GeminiAdapter {
     }
     if (idToName.size === 0) return request;
     let changed = false;
-    const messages = request.messages.map((msg) => {
-      if (!Array.isArray(msg.content)) return msg;
+    const messages = rawMessages.map((msg) => {
+      if (!msg || !Array.isArray(msg.content)) return msg;
       let msgChanged = false;
       const content = (msg.content as Array<Record<string, unknown>>).map((block) => {
         if (block?.type === 'tool_result' && !block.name && typeof block.tool_use_id === 'string') {
