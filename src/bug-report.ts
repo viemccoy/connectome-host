@@ -48,7 +48,7 @@ export const BUG_REPORT_MARKER = 'connectome-host /bug v1';
 export const BUG_REPORT_URL_CAP = 6_000;
 const TITLE_CHARS = 80;
 
-const PROVIDERS = new Set(['anthropic', 'openai-responses', 'openai-codex', 'openrouter', 'bedrock', 'openai-compatible', 'gemini', 'mock']);
+const PROVIDERS = new Set(['anthropic', 'openai-responses', 'openai-codex', 'openrouter', 'bedrock', 'openai-compatible', 'gemini', 'antigravity-acp', 'mock']);
 
 /**
  * A model id goes in only when every word of it is from this fixed
@@ -82,6 +82,7 @@ const MODEL_FAMILY: Record<string, (first: string) => boolean> = {
   'openai-responses': (first) => ['gpt', 'chatgpt', 'codex'].includes(first) || /^o\d{1,2}$/.test(first),
   'openai-codex': (first) => ['gpt', 'codex'].includes(first) || /^o\d{1,2}$/.test(first),
   gemini: (first) => first === 'gemini' || first === 'gemma',
+  'antigravity-acp': (first) => first === 'gemini' || first === 'gemma' || first === 'claude',
 };
 
 const BUILT_IN_MODULES = [

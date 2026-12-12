@@ -960,6 +960,16 @@ async function main() {
   for (const line of own.log) console.log(line);
   const recipe = own.check.recipe;
   const provider = resolveProvider(recipe);
+  if (provider === 'antigravity-acp') {
+    const { runAgyAcpHost } = await import('./agy-acp-host.js');
+    await runAgyAcpHost({
+      recipe,
+      dataDir: config.dataDir,
+      model: resolveModel(recipe),
+      headless,
+    });
+    return;
+  }
   let factsRead: string[] = [];
   if (provider === 'anthropic') {
     loadModelFacts(modelFactsFile);

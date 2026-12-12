@@ -39,6 +39,8 @@ function routeOf(recipe: Recipe, env: Env, credentials: BuiltCredential | null |
       return { endpoint: { setting: 'OPENROUTER_BASE_URL', value: env.OPENROUTER_BASE_URL }, credential: 'OPENROUTER_API_KEY' };
     case 'gemini':
       return { endpoint: { setting: 'GEMINI_BASE_URL', value: env.GEMINI_BASE_URL }, credential: 'GOOGLE_API_KEY (or GEMINI_API_KEY)' };
+    case 'antigravity-acp':
+      return { endpoint: { setting: 'AGY_BIN', value: env.AGY_BIN }, credential: 'Antigravity CLI OAuth login (run `agy acp --login`)' };
     case 'mock':
       return undefined;
   }

@@ -753,7 +753,28 @@ const toolPresentation = z.strictObject({
       ? ({ at }) => `Recipe ${at('defaults')} require unique component sources.`
       : undefined));
 
-const PROVIDERS = ['anthropic', 'openai-responses', 'openai-codex', 'openrouter', 'bedrock', 'openai-compatible', 'gemini', 'mock'] as const;
+const acpShape = {
+  /** Absolute path to the Antigravity CLI binary (default: ~/.local/bin/agy or "agy"). */
+  binary: nonBlankText().optional(),
+  /** Extra CLI flags passed to `agy acp` (e.g. ["--sandbox"]). */
+  args: textList().optional(),
+  /** ACP thought_level option (e.g. "Low", "Medium", "High", "Extra", "Max"). */
+  thoughtLevel: nonBlankText().optional(),
+  /** ACP mode option (e.g. "default", "accept-edits", "auto", "plan"). */
+  mode: nonBlankText().optional(),
+  /** Heartbeat interval in minutes (default: 240 = 4 hours; 0 disables). */
+  heartbeatMinutes: nonNegativeSafeInteger('a non-negative integer (minutes)').optional(),
+  /** Optional path (relative to workshop or absolute) to a markdown memory seed injected on first session creation. */
+  seedMemoryPath: nonBlankText().optional(),
+  /** Whether to pass --dangerously-skip-permissions to agy acp (default: true). */
+  skipPermissions: trueOrFalse().optional(),
+  /** Optional opt-in to authenticate agy acp with GEMINI_API_KEY instead of OAuth subscription (default: false). */
+  useApiKey: trueOrFalse().optional(),
+};
+export type RecipeAcpConfig = z.output<typeof acp>;
+const acp: z.ZodType<Exact<typeof acpShape>> = z.looseObject(acpShape, takes('an object'));
+
+const PROVIDERS = ['anthropic', 'openai-responses', 'openai-codex', 'openrouter', 'bedrock', 'openai-compatible', 'gemini', 'antigravity-acp', 'mock'] as const;
 
 function httpUrl(text: string): boolean {
   try {
@@ -997,6 +1018,8 @@ const agentShape = {
   /** Mock-provider settings. Only used with `provider: "mock"`. See
    * RecipeMockConfig. */
   mock: mock.optional(),
+  /** Antigravity ACP harness settings. Only used with `provider: "antigravity-acp"`. */
+  acp: acp.optional(),
   /**
    * Content-refusal handling. The host hands an object to agent-framework's
    * AgentConfig.refusalHandling as written, except that it leaves out a null

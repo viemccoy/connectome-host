@@ -81,7 +81,9 @@ export function recipeModel(recipe: Recipe, envModel: string | undefined): strin
       ? 'gpt-5.4'
       : recipe.agent.provider === 'gemini'
         ? 'gemini-4-neon'
-        : 'claude-opus-4-6');
+        : recipe.agent.provider === 'antigravity-acp'
+          ? 'gemini-4-neon-high'
+          : 'claude-opus-4-6');
 }
 
 export const DEFAULT_RECIPE: Recipe = {
