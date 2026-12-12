@@ -138,6 +138,19 @@ export class McplDiscordBridge {
     this.log(`Connected to ${init?.serverInfo?.name ?? 'discord-mcpl'} v${init?.serverInfo?.version ?? '?'}`);
     this.sendRaw({ jsonrpc: '2.0', method: 'notifications/initialized', params: {} });
 
+    // Send initial featureSets/update policy so discord-mcpl becomes ready immediately without 20s grace wait
+    const advertisedSets: string[] = (init?.capabilities?.experimental?.mcpl?.featureSets ?? [])
+      .map((f: any) => (typeof f === 'string' ? f : f?.name))
+      .filter(Boolean);
+    if (advertisedSets.length) {
+      try {
+        await this.rpc('featureSets/update', { enabled: advertisedSets }, 10_000);
+        this.log(`Enabled MCPL feature sets: ${advertisedSets.join(', ')}`);
+      } catch (err: any) {
+        this.log(`featureSets/update note: ${err?.message || err}`);
+      }
+    }
+
     const listed = await this.rpc('tools/list', {}, 20_000);
     this.tools = Array.isArray(listed?.tools) ? listed.tools : [];
     this.log(`Loaded ${this.tools.length} Discord MCP tools`);
@@ -340,8 +353,7 @@ export class McplDiscordBridge {
   }
 
   private parseIncomingFromPush(params: any): DiscordIncomingEvent | null {
-    const meta = params?.metadata ?? {};
-    // Ignore non-message events (reactions, edits without message body, etc.) unless text content exists
+    const meta = params?.origin ?? params?.metadata ?? {};
     const contentBlocks: any[] = Array.isArray(params?.payload?.content) ? params.payload.content : [];
     const textParts: string[] = [];
     const images: Array<{ data: string; mimeType: string }> = [];
@@ -353,15 +365,16 @@ export class McplDiscordBridge {
     }
     const text = textParts.join('\n').trim();
     if (!text && !images.length) return null;
-    // Skip edit/delete notifications if not a message create
-    const featureSet = String(params?.featureSet || '');
-    if (featureSet && !featureSet.includes('message') && !meta.authorId) return null;
-    if (!meta.authorId && !meta.authorName) return null;
+    if (!meta.authorId && !meta.authorName) {
+      this.log(`Skipping non-author push/event (featureSet=${params?.featureSet ?? '?'}, eventId=${params?.eventId ?? '?'})`);
+      return null;
+    }
 
-    const channelMcplId = String(params?.channel || meta.channelId || '');
+    const channelMcplId = String(meta.mcplChannelId || params?.channel || meta.channelId || '');
+    const discordChannelId = extractSnowflake(String(meta.channelId || channelMcplId));
     return {
       channelMcplId,
-      discordChannelId: extractSnowflake(meta.channelId || channelMcplId),
+      discordChannelId,
       messageId: String(meta.messageId || params?.eventId?.replace(/^discord_msg_/, '') || ''),
       authorId: String(meta.authorId || ''),
       authorName: String(meta.authorName || 'unknown'),
