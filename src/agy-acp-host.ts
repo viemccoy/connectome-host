@@ -298,6 +298,7 @@ export async function runAgyAcpHost(opts: RunAgyAcpHostOptions): Promise<void> {
         }
       }
     } catch (err: any) {
+      try { await acpClient.close(); } catch {}
       if (err instanceof AcpAuthRequiredError) {
         log('WAITING FOR ANTIGRAVITY AUTH: ' + err.message);
         await new Promise((r) => setTimeout(r, 30_000));
